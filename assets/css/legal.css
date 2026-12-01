@@ -1,0 +1,35 @@
+.legal-top {
+  background: #0e1a17 !important;
+}
+.legal {
+  background: var(--paper);
+  padding: 140px 0 90px;
+}
+.lwrap {
+  max-width: 820px;
+}
+.legal h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1.25;
+}
+.legal section {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.legal h2 {
+  font-size: 22px;
+}
+.legal p {
+  color: var(--mut);
+  margin-top: 10px;
+  font-size: 17px;
+}
+.lback {
+  margin-top: 40px;
+}
+.lback a {
+  color: var(--ac);
+  font-weight: 700;
+  border-bottom: 1.5px solid currentColor;
+}
