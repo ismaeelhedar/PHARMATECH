@@ -225,3 +225,72 @@
     scanIO.observe(sst);
   }
 }
+
+{
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* floating WhatsApp: hide near the contact section */
+  const fab = document.querySelector(".fab"),
+    contact = document.getElementById("contact");
+  if (fab && contact)
+    new IntersectionObserver((es) => es.forEach((e) => fab.classList.toggle("hide", e.isIntersecting)), {
+      threshold: 0.2,
+    }).observe(contact);
+  /* demo video chapters */
+  const v = document.getElementById("demoVid"),
+    items = [...document.querySelectorAll("#chap li")],
+    pb = document.getElementById("dplay");
+  if (v && items.length) {
+    const ts = items.map((li) => +li.dataset.t);
+    const lbl = pb.querySelector("span"),
+      isEn = document.documentElement.lang === "en";
+    const setLabel = () => {
+      lbl.textContent = v.paused ? (isEn ? "Play" : "تشغيل") : isEn ? "Pause" : "إيقاف";
+      pb.setAttribute("aria-label", lbl.textContent);
+    };
+    const tick = () => {
+      const t = v.currentTime,
+        d = v.duration || 24;
+      let k = 0;
+      ts.forEach((x, i) => {
+        if (t >= x) k = i;
+      });
+      items.forEach((li, i) => {
+        li.classList.toggle("on", i === k);
+        const a = ts[i],
+          b = ts[i + 1] ?? d;
+        li.querySelector(".cbar").style.width = i === k ? `${Math.min(100, ((t - a) / (b - a)) * 100)}%` : "0";
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    items.forEach((li, i) =>
+      li.querySelector("button").addEventListener("click", () => {
+        v.currentTime = ts[i] + 0.05;
+        v.play().catch(() => {});
+        setLabel();
+      }),
+    );
+    pb.addEventListener("click", () => {
+      v.paused ? v.play().catch(() => {}) : v.pause();
+      setLabel();
+    });
+    v.addEventListener("play", setLabel);
+    v.addEventListener("pause", setLabel);
+    if (RM) {
+      v.pause();
+      v.removeAttribute("autoplay");
+    }
+    new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) v.pause();
+          else if (!RM && v.dataset.user !== "paused") v.play().catch(() => {});
+        }),
+      { threshold: 0.25 },
+    ).observe(v);
+    pb.addEventListener("click", () => {
+      v.dataset.user = v.paused ? "paused" : "";
+    });
+    setLabel();
+  }
+}
