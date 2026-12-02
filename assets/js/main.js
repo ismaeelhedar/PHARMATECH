@@ -294,3 +294,101 @@
     setLabel();
   }
 }
+
+{
+  /* mobile nav */
+  const burger = document.getElementById("burger"),
+    mnav = document.getElementById("mnav"),
+    mclose = document.getElementById("mclose");
+  if (burger && mnav) {
+    const open = () => {
+      mnav.hidden = false;
+      burger.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+      mclose && mclose.focus();
+    };
+    const close = () => {
+      mnav.hidden = true;
+      burger.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+      burger.focus();
+    };
+    burger.addEventListener("click", open);
+    mclose && mclose.addEventListener("click", close);
+    mnav.addEventListener("click", (e) => {
+      if (e.target === mnav || e.target.closest(".mlinks a")) close();
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !mnav.hidden) close();
+    });
+  }
+  /* mobile bar hides near the contact block and the footer */
+  const mbar = document.querySelector(".mbar");
+  if (mbar) {
+    const targets = [
+      document.getElementById("contact"),
+      document.querySelector(".foot2"),
+      document.querySelector(".waform"),
+    ].filter(Boolean);
+    const seen = new Set();
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+        mbar.classList.toggle("hide", seen.size > 0);
+      },
+      { threshold: 0.1 },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+  /* search filter for help / faq */
+  const q = document.getElementById("hq");
+  if (q) {
+    const items = [...document.querySelectorAll(q.dataset.target)],
+      nores = document.querySelector(".nores");
+    const norm = (s) =>
+      s.toLowerCase().replace(/[ً-ْ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+    q.addEventListener("input", () => {
+      const v = norm(q.value.trim());
+      let n = 0;
+      items.forEach((d) => {
+        const hit = !v || norm(d.textContent).includes(v);
+        d.hidden = !hit;
+        if (hit) n++;
+        if (v && hit) d.open = true;
+        if (!v) d.open = false;
+      });
+      document
+        .querySelectorAll(".gsec")
+        .forEach((s) => (s.hidden = ![...s.querySelectorAll(q.dataset.target)].some((d) => !d.hidden)));
+      if (nores) nores.hidden = n > 0;
+    });
+  }
+  /* WhatsApp forms */
+  document.querySelectorAll(".waform").forEach((f) => {
+    const err = f.querySelector(".ferr");
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      f.querySelectorAll("[required]").forEach((i) => {
+        const bad = !i.value.trim();
+        i.setAttribute("aria-invalid", bad);
+        if (bad && ok) {
+          i.focus();
+          ok = false;
+        }
+      });
+      if (err) err.hidden = ok;
+      if (!ok) return;
+      const lines = [...f.querySelectorAll("input,textarea")]
+        .filter((i) => i.value.trim())
+        .map((i) => `${i.dataset.label}: ${i.value.trim()}`);
+      const msg = `${f.dataset.head}\n\n${lines.join("\n")}\n\n${f.dataset.thanks}`;
+      const url = `${f.dataset.wa}?text=${encodeURIComponent(msg)}`;
+      const w = window.open(url, "_blank", "noopener");
+      if (!w) location.href = url;
+    });
+    f.querySelectorAll("input,textarea").forEach((i) =>
+      i.addEventListener("input", () => i.removeAttribute("aria-invalid")),
+    );
+  });
+}
