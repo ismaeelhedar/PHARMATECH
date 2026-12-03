@@ -379,7 +379,7 @@
       });
       if (err) err.hidden = ok;
       if (!ok) return;
-      const lines = [...f.querySelectorAll("input,textarea")]
+      const lines = [...f.querySelectorAll("input,textarea,select")]
         .filter((i) => i.value.trim())
         .map((i) => `${i.dataset.label}: ${i.value.trim()}`);
       const msg = `${f.dataset.head}\n\n${lines.join("\n")}\n\n${f.dataset.thanks}`;
@@ -387,7 +387,10 @@
       const w = window.open(url, "_blank", "noopener");
       if (!w) location.href = url;
     });
-    f.querySelectorAll("input,textarea").forEach((i) =>
+    f.querySelectorAll("input,textarea,select").forEach((i) =>
+      i.addEventListener("change", () => i.removeAttribute("aria-invalid")),
+    );
+    f.querySelectorAll("input,textarea,select").forEach((i) =>
       i.addEventListener("input", () => i.removeAttribute("aria-invalid")),
     );
   });
